@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#071b16">
+<title>JAMB Master</title>
+<style>
+:root{--bg:#071b16;--panel:#102820;--panel2:#16362b;--green:#20d58a;--text:#effff7;--muted:#a9c5b8;--red:#ff7777}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px Arial,sans-serif}
+header{padding:22px 17px;background:linear-gradient(130deg,#0c3024,#071b16);border-bottom:1px solid #24513f}
+header h1{margin:0;color:var(--green);font-size:27px}header p{margin:7px 0 0;color:var(--muted);font-size:14px}
+main{max-width:850px;margin:auto;padding:17px}.panel{background:var(--panel);border:1px solid #24513f;border-radius:15px;padding:17px;margin-bottom:15px}
+h2{font-size:19px;margin:0 0 12px}h3{font-size:17px;margin:0 0 8px}
+button,select{font:inherit;border-radius:10px;padding:12px;border:1px solid #376653;background:var(--panel2);color:var(--text)}
+button{cursor:pointer}button.primary{background:var(--green);color:#052116;border:0;font-weight:bold}
+button:disabled{opacity:.45;cursor:not-allowed}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.subject{padding:16px;text-align:left;min-height:75px}.subject strong{display:block;font-size:17px}.subject small{color:var(--muted)}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.row select{flex:1;min-width:130px}
+.full{width:100%}.muted{color:var(--muted);font-size:13px}.hidden{display:none!important}
+#question{font-size:18px;line-height:1.5;margin:14px 0}.option{display:block;width:100%;text-align:left;margin:9px 0;padding:13px;line-height:1.4}
+.option.selected{border:2px solid var(--green);background:#1b4636}.option.correct{border:2px solid var(--green);background:#16452f}.option.wrong{border:2px solid var(--red);background:#492727}
+#feedback{line-height:1.5;margin-top:13px;padding:12px;border-radius:10px;background:#173b2e}
+.progress{height:8px;background:#28483b;border-radius:10px;overflow:hidden;margin:10px 0}.progress span{display:block;height:100%;background:var(--green);width:0}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+.note{border-left:3px solid var(--green);padding:9px 12px;background:#143428;border-radius:5px;margin:9px 0;line-height:1.5}
+@media(max-width:480px){.grid{grid-template-columns:1fr}header h1{font-size:24px}}
+</style>
+</head>
+<body>
+<header><h1>JAMB MASTER</h1><p>Learn • Practise • Improve • Prepare with confidence</p></header>
+<main>
+<section id="home">
+ <div class="panel">
+  <h2>Welcome to your study room</h2>
+  <p class="muted">Choose a subject to study notes or practise original JAMB-style questions.</p>
+  <div class="grid">
+   <button class="subject" onclick="choose('English')"><strong>English Language</strong><small>Comprehension, grammar and vocabulary</small></button>
+   <button class="subject" onclick="choose('Physics')"><strong>Physics</strong><small>Motion, energy, electricity and more</small></button>
+   <button class="subject" onclick="choose('Chemistry')"><strong>Chemistry</strong><small>Atoms, bonding, acids and reactions</small></button>
+   <button class="subject" onclick="choose('Biology')"><strong>Biology</strong><small>Cells, ecology, genetics and systems</small></button>
+  </div>
+ </div>
+ <div class="panel"><h2>Your progress</h2><div id="stats">No practice completed yet.</div><button onclick="resetStats()" style="margin-top:12px">Reset progress</button></div>
+ <div class="panel"><h2>About this question bank</h2><p class="muted">These are original questions generated for practice in the style and subject areas of UTME. Year labels describe broad syllabus or examination-style coverage, not verified years in which JAMB asked the exact questions.</p></div>
+</section>
+<section id="study" class="hidden">
+ <div class="row"><button onclick="home()">← Home</button><span id="subjectTitle"></span></div>
+ <div class="panel" style="margin-top:14px"><h2>Study notes</h2><div id="notes"></div></div>
+ <div class="panel"><h2>Start practice</h2><div class="row">
+ <select id="topicFilter"><option value="all">All topics</option></select>
+ <select id="count"><option value="10">10 questions</option><option value="20">20 questions</option><option value="40">40 questions</option><option value="all">All available</option></select>
+ </div><button class="primary full" style="margin-top:12px" onclick="startPractice()">Start practice</button></div>
+</section>
+<section id="quiz" class="hidden">
+ <div class="row" style="justify-content:space-between"><button onclick="confirmHome()">Exit</button><strong id="timer">Time: untimed</strong></div>
+ <div class="progress"><span id="bar"></span></div>
+ <div class="muted" id="counter"></div>
+ <div class="panel">
+  <div class="muted" id="meta"></div><div id="question"></div><div id="options"></div>
+  <div id="feedback" class="hidden"></div>
+ </div>
+ <div class="row"><button id="prev" onclick="move(-1)">Previous</button><button class="primary" id="next" onclick="move(1)">Next</button><button id="finish" onclick="finish()" class="hidden">Finish</button></div>
+</section>
+<section id="result" class="hidden">
+ <div class="panel"><h2>Practice completed</h2><h1 id="score" style="color:var(--green)"></h1><p id="summary"></p><div id="review"></div><button class="primary full" onclick="home()">Back to home</button><button class="full" style="margin-top:9px" onclick="retry()">Practise this subject again</button></div>
+</section>
+</main><footer>JAMB MASTER • Original learning and practice material</footer>
+<script>
+const bank = [
+{ s:"English",t:"Concord",q:"Choose the option that best completes the sentence: Neither the teacher nor the students _____ ready for the test.",o:["is","was","are","has"],a:2,e:"With 'neither...nor', the verb agrees with the nearer subject. 'Students' is plural, so use 'are'.",y:"2000–2026 style"},
+{ s:"English",t:"Vocabulary",q:"Choose the word nearest in meaning to 'meticulous'.",o:["Careless","Very careful","Impatient","Talkative"],a:1,e:"Meticulous means showing great attention to detail; very careful.",y:"2000–2026 style"},
+{ s:"English",t:"Antonyms",q:"Choose the word opposite in meaning to 'scarce'.",o:["Rare","Limited","Abundant","Insufficient"],a:2,e:"Scarce means not enough or difficult to find. Abundant means plentiful.",y:"2000–2026 style"},
+{ s:"English",t:"Tenses",q:"By the time we arrived, the examination _____.",o:["begins","has begun","had begun","will begin"],a:2,e:"The past perfect ('had begun') describes an action completed before another past action.",y:"2000–2026 style"},
+{ s:"English",t:"Sentence interpretation",q:"If a person says, 'The decision is still up in the air', it means the decision is _____.",o:["final","uncertain","unpopular","illegal"],a:1,e:"'Up in the air' means undecided or uncertain.",y:"2000–2026 style"},
+{ s:"English",t:"Prepositions",q:"The principal congratulated Ada _____ her excellent performance.",o:["for","on","at","with"],a:1,e:"The standard expression is 'congratulate someone on something'.",y:"2000–2026 style"},
+{ s:"Physics",t:"Motion",q:"A car travels 120 m in 6 s at constant speed. Calculate its speed.",o:["10 m/s","15 m/s","20 m/s","24 m/s"],a:2,e:"Speed = distance ÷ time = 120 ÷ 6 = 20 m/s.",y:"2000–2026 style"},
+{ s:"Physics",t:"Newton's laws",q:"A resultant force of 12 N acts on a 3 kg body. What is its acceleration?",o:["2 m/s²","4 m/s²","9 m/s²","36 m/s²"],a:1,e:"From F = ma, a = F/m = 12/3 = 4 m/s².",y:"2000–2026 style"},
+{ s:"Physics",t:"Energy",q:"A 2 kg object is raised through a vertical height of 5 m. Take g = 10 m/s². Its gain in potential energy is",o:["10 J","25 J","50 J","100 J"],a:3,e:"Potential energy = mgh = 2 × 10 × 5 = 100 J.",y:"2000–2026 style"},
+{ s:"Physics",t:"Electricity",q:"A 6 Ω resistor is connected to a 12 V battery. The current is",o:["0.5 A","2 A","6 A","72 A"],a:1,e:"Ohm's law: I = V/R = 12/6 = 2 A.",y:"2000–2026 style"},
+{ s:"Physics",t:"Waves",q:"The number of complete oscillations made per second is called",o:["Amplitude","Wavelength","Frequency","Period"],a:2,e:"Frequency is the number of complete cycles per second; its unit is hertz (Hz).",y:"2000–2026 style"},
+{ s:"Physics",t:"Density",q:"A metal block has mass 200 g and volume 50 cm³. Find its density.",o:["2 g/cm³","4 g/cm³","5 g/cm³","10 g/cm³"],a:1,e:"Density = mass/volume = 200/50 = 4 g/cm³.",y:"2000–2026 style"},
+{ s:"Chemistry",t:"Atomic structure",q:"An atom has 11 protons and 12 neutrons. What is its mass number?",o:["11","12","23","24"],a:2,e:"Mass number = number of protons + number of neutrons = 11 + 12 = 23.",y:"2000–2026 style"},
+{ s:"Chemistry",t:"Periodic table",q:"Which of the following elements is a noble gas?",o:["Sodium","Chlorine","Argon","Calcium"],a:2,e:"Argon is in Group 18 and has a stable outer electron shell.",y:"2000–2026 style"},
+{ s:"Chemistry",t:"Chemical bonding",q:"The bond formed by the transfer of electrons from one atom to another is",o:["Covalent","Ionic","Metallic","Hydrogen"],a:1,e:"Ionic bonding involves electron transfer, usually from a metal to a non-metal.",y:"2000–2026 style"},
+{ s:"Chemistry",t:"Acids and bases",q:"A solution with pH 2 is best described as",o:["Strongly acidic","Neutral","Weakly alkaline","Strongly alkaline"],a:0,e:"A pH below 7 is acidic; pH 2 indicates a strongly acidic solution.",y:"2000–2026 style"},
+{ s:"Chemistry",t:"Mole concept",q:"How many moles are present in 18 g of water? (H₂O = 18 g mol⁻¹)",o:["0.5 mol","1 mol","2 mol","18 mol"],a:1,e:"Moles = mass/molar mass = 18/18 = 1 mol.",y:"2000–2026 style"},
+{ s:"Chemistry",t:"Separation techniques",q:"Which method is most suitable for obtaining pure water from seawater?",o:["Filtration","Decantation","Simple distillation","Magnetic separation"],a:2,e:"Distillation vaporises water and condenses it, leaving dissolved salts behind.",y:"2000–2026 style"},
+{ s:"Biology",t:"Cell biology",q:"Which organelle is mainly responsible for the release of energy during aerobic respiration?",o:["Ribosome","Mitochondrion","Vacuole","Chloroplast"],a:1,e:"Mitochondria are the main sites of aerobic respiration and ATP production.",y:"2000–2026 style"},
+{ s:"Biology",t:"Photosynthesis",q:"The gas released during photosynthesis is",o:["Carbon dioxide","Nitrogen","Oxygen","Hydrogen"],a:2,e:"Light energy splits water during photosynthesis, releasing oxygen.",y:"2000–2026 style"},
+{ s:"Biology",t:"Genetics",q:"If T represents tallness and t represents shortness, which genotype is heterozygous?",o:["TT","tt","Tt","None"],a:2,e:"Heterozygous means having two different alleles for a gene: Tt.",y:"2000–2026 style"},
+{ s:"Biology",t:"Ecology",q:"Green plants are called producers because they",o:["Feed on animals","Make organic food from inorganic substances","Decompose dead matter","Absorb food from soil"],a:1,e:"Producers manufacture organic food, usually by photosynthesis, using simple inorganic materials.",y:"2000–2026 style"},
+{ s:"Biology",t:"Human physiology",q:"Which blood component is mainly responsible for transporting oxygen?",o:["Platelets","Plasma","Red blood cells","White blood cells"],a:2,e:"Red blood cells contain haemoglobin, which binds and transports oxygen.",y:"2000–2026 style"},
+{ s:"Biology",t:"Classification",q:"The basic unit of classification is the",o:["Kingdom","Phylum","Species","Class"],a:2,e:"Species is the basic unit of biological classification.",y:"2000–2026 style"}
+];
+const notes={
+English:[["Concord","The verb agrees with its subject in number and person. Watch subjects joined by either/or and neither/nor."],["Tenses","Use the past perfect for an action completed before another past action. Learn the forms and uses of all major tenses."],["Vocabulary","Build word knowledge through synonyms, antonyms, idioms and words used in context."]],
+Physics:[["Motion","Speed = distance/time. Acceleration = change in velocity/time. Use consistent SI units."],["Forces","Newton's second law: F = ma. Resultant force causes acceleration."],["Energy","Kinetic energy = ½mv²; gravitational potential energy = mgh."],["Electricity","Ohm's law: V = IR. Power can be calculated using P = VI."]],
+Chemistry:[["Atomic structure","Atomic number = protons. Mass number = protons + neutrons. A neutral atom has equal protons and electrons."],["Bonding","Ionic bonding involves electron transfer; covalent bonding involves sharing electron pairs."],["Mole concept","Number of moles = mass ÷ molar mass. Always include the correct unit."],["Acids and bases","Acids have pH below 7, neutral solutions have pH 7, and alkaline solutions have pH above 7."]],
+Biology:[["Cell biology","The cell is the basic unit of life. The nucleus contains genetic material; mitochondria release energy."],["Photosynthesis","Plants use light energy to make glucose from carbon dioxide and water, releasing oxygen."],["Genetics","Genes are units of inheritance. Genotypes describe allele combinations, such as TT, Tt and tt."],["Ecology","A food chain shows feeding relationships and the transfer of energy between organisms."]]
+};
+let subject="",questions=[],answers={},index=0,seconds=0,clock=null,lastSubject="";
+function show(id){["home","study","quiz","result"].forEach(x=>document.getElementById(x).classList.toggle("hidden",x!==id))}
+function home(){clearInterval(clock);show("home");renderStats()}
+function choose(s){subject=s;lastSubject=s;document.getElementById("subjectTitle").textContent=s;document.getElementById("notes").innerHTML=notes[s].map(n=>`<div class="note"><b>${n[0]}</b><br>${n[1]}</div>`).join("");let topics=[...new Set(bank.filter(q=>q.s===s).map(q=>q.t))];document.getElementById("topicFilter").innerHTML='<option value="all">All topics</option>'+topics.map(t=>`<option>${t}</option>`).join("");show("study")}
+function startPractice(){let topic=document.getElementById("topicFilter").value;let list=bank.filter(q=>q.s===subject&&(topic==="all"||q.t===topic));let n=document.getElementById("count").value;questions=n==="all"?list:list.slice(0,Number(n));if(!questions.length){alert("No questions available for this topic yet.");return}answers={};index=0;seconds=0;show("quiz");document.getElementById("timer").textContent="Time: 00:00";clearInterval(clock);clock=setInterval(()=>{seconds++;document.getElementById("timer").textContent="Time: "+String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0")},1000);renderQuestion()}
+function renderQuestion(){let q=questions[index];document.getElementById("counter").textContent=`Question ${index+1} of ${questions.length}`;document.getElementById("bar").style.width=((index+1)/questions.length*100)+"%";document.getElementById("meta").textContent=`${q.s} • ${q.t} • ${q.y}`;document.getElementById("question").textContent=q.q;document.getElementById("feedback").classList.add("hidden");document.getElementById("options").innerHTML=q.o.map((v,i)=>`<button class="option ${answers[index]===i?"selected":""}" onclick="answer(${i})">${"ABCD"[i]}. ${v}</button>`).join("");document.getElementById("prev").disabled=index===0;document.getElementById("next").classList.toggle("hidden",index===questions.length-1);document.getElementById("finish").classList.toggle("hidden",index!==questions.length-1)}
+function answer(i){answers[index]=i;renderQuestion();let q=questions[index],f=document.getElementById("feedback");f.classList.remove("hidden");f.innerHTML= i===q.a?`<b style="color:var(--green)">Correct!</b><br>${q.e}`:`<b style="color:var(--red)">Not quite.</b><br>Correct answer: ${"ABCD"[q.a]}. ${q.o[q.a]}<br>${q.e}`;document.querySelectorAll(".option").forEach((b,j)=>{if(j===q.a)b.classList.add("correct");if(j===i&&i!==q.a)b.classList.add("wrong")})}
+function move(d){index=Math.max(0,Math.min(questions.length-1,index+d));renderQuestion()}
+function confirmHome(){if(confirm("Exit this practice? Your current answers will not be scored."))home()}
+function finish(){clearInterval(clock);let score=questions.reduce((n,q,i)=>n+(answers[i]===q.a?1:0),0);let total=questions.length;let pct=Math.round(score/total*100);let old=JSON.parse(localStorage.getItem("jmstats")||'{"attempts":0,"correct":0,"total":0}');old.attempts++;old.correct+=score;old.total+=total;localStorage.setItem("jmstats",JSON.stringify(old));document.getElementById("score").textContent=`${score} / ${total} (${pct}%)`;document.getElementById("summary").textContent=`Subject: ${subject}. Time used: ${Math.floor(seconds/60)} min ${seconds%60} sec.`;document.getElementById("review").innerHTML=questions.map((q,i)=>`<div class="note"><b>${i+1}. ${q.t}</b><br>${answers[i]===q.a?"Correct":"Incorrect"} — Answer: ${"ABCD"[q.a]}. ${q.o[q.a]}<br><span class="muted">${q.e}</span></div>`).join("");show("result");renderStats()}
+function retry(){choose(lastSubject);startPractice()}
+function renderStats(){let x=JSON.parse(localStorage.getItem("jmstats")||'{"attempts":0,"correct":0,"total":0}');document.getElementById("stats").textContent=x.attempts?`${x.attempts} practice sessions • ${x.correct}/${x.total} correct overall (${Math.round(x.correct/x.total*100)}%).`:"No practice completed yet."}
+function resetStats(){if(confirm("Clear your saved practice statistics?")){localStorage.removeItem("jmstats");renderStats()}}
+renderStats();
+</script>
+</body></html>
