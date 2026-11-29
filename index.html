@@ -1,0 +1,456 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JAMB MASTER - UTME Preparation</title>
+<meta name="description" content="JAMB Master - Learn, practise and prepare for UTME with CBT questions, explanations and study notes.">
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#fff;color:#172b24;
+ font-family:Arial,sans-serif
+}
+header{
+ padding:22px;background:#fff;text-align:center;
+ border-bottom:1px solid #ddd
+}
+header h1{color:#078b55;margin:0}
+header p{color:#64756b}
+main{max-width:750px;margin:auto;padding:15px}
+.card{
+ background:#f7faf8;padding:17px;
+ border:1px solid #e0e9e3;
+ border-radius:13px;margin:12px 0
+}
+button,select{
+ padding:13px;border:1px solid #d5e0d9;
+ border-radius:8px;background:#e8f1ec;
+ color:#174b35;font-size:16px;cursor:pointer
+}
+button{margin:5px}
+button:active{transform:scale(.98)}
+.primary{background:#078b55;color:white;font-weight:bold}
+.subjects{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.subjects button{min-height:65px}
+.option{
+ display:block;width:100%;text-align:left;
+ margin:9px 0;background:#edf3ef
+}
+.option.selected{outline:2px solid #078b55;background:#d9f5e7}
+.muted{color:#66776e;font-size:13px}
+.hidden{display:none!important}
+#question{font-size:19px;line-height:1.5}
+.note{
+ padding:10px;background:#e9f5ee;
+ border-left:3px solid #078b55;margin:10px 0
+}
+select{margin:5px;max-width:100%}
+.actions{display:flex;flex-wrap:wrap;gap:5px}
+.stats{font-size:15px}
+footer{text-align:center;padding:25px;color:#777}
+</style>
+</head>
+
+<body>
+<header>
+<h1>JAMB MASTER</h1>
+<p>LEARN • PRACTISE • PASS</p>
+</header>
+
+<main>
+
+<section id="home">
+<div class="card">
+<h2>Welcome to JAMB MASTER</h2>
+<p>Prepare for your UTME examination with practice questions and study notes.</p>
+<h3>Choose your subject</h3>
+<div class="subjects">
+<button onclick="choose('English')">English Language</button>
+<button onclick="choose('Physics')">Physics</button>
+<button onclick="choose('Chemistry')">Chemistry</button>
+<button onclick="choose('Biology')">Biology</button>
+</div>
+</div>
+
+<div class="card">
+<h3>Your performance</h3>
+<p id="stats" class="stats">No practice yet.</p>
+</div>
+</section>
+
+<section id="study" class="hidden">
+<button onclick="home()">← Home</button>
+<div class="card">
+<h2 id="subjectTitle"></h2>
+<h3>Study notes</h3>
+<div id="notes"></div>
+</div>
+
+<div class="card">
+<h3>Practice questions</h3>
+<p>Select your topic and number of questions.</p>
+
+<select id="topic">
+<option value="all">All topics</option>
+</select>
+
+<select id="amount">
+<option value="10">10 questions</option>
+<option value="20">20 questions</option>
+<option value="50">50 questions</option>
+<option value="100">100 questions</option>
+<option value="all">All available questions</option>
+</select>
+
+<p class="muted" id="available"></p>
+
+<label>
+<input type="checkbox" id="shuffle" checked>
+ Randomise questions
+</label>
+<br><br>
+<button class="primary" onclick="startQuiz()">Start CBT Practice</button>
+</div>
+</section>
+
+<section id="quiz" class="hidden">
+<div class="card">
+<p id="progress"></p>
+<p id="timer">Time: 00:00</p>
+<div id="topicName" class="muted"></div>
+<p id="question"></p>
+<div id="options"></div>
+<div id="feedback" class="note hidden"></div>
+</div>
+
+<div class="actions">
+<button onclick="previous()">Previous</button>
+<button onclick="next()">Next</button>
+<button class="primary" onclick="finish()">Submit CBT</button>
+</div>
+</section>
+
+<section id="result" class="hidden">
+<div class="card">
+<h2>Examination Results</h2>
+<h1 id="score" style="color:#078b55"></h1>
+<p id="summary"></p>
+<h3>Answer review</h3>
+<div id="review"></div>
+<button onclick="home()">Home</button>
+<button onclick="retry()">Try Again</button>
+</div>
+</section>
+
+</main>
+
+<footer>JAMB MASTER © 2026</footer>
+
+<script>
+
+// QUESTION DATABASE
+// Add more genuine questions to each subject here.
+// The system supports 500 or more questions per subject.
+
+const questions=[
+
+{ s:"English",t:"Concord",q:"Neither the teacher nor the students _____ ready.",o:["is","was","are","has"],a:2,e:"The nearer subject, students, is plural. Use are."},
+
+{ s:"English",t:"Vocabulary",q:"The word meticulous means:",o:["Careless","Very careful","Lazy","Angry"],a:1,e:"Meticulous means showing great attention to detail."},
+
+{ s:"English",t:"Antonyms",q:"The opposite of scarce is:",o:["Rare","Limited","Abundant","Small"],a:2,e:"Abundant means plentiful."},
+
+{ s:"English",t:"Tenses",q:"By the time we arrived, the examination _____.",o:["begins","has begun","had begun","will begin"],a:2,e:"Use past perfect for an earlier past action."},
+
+{ s:"English",t:"Prepositions",q:"The principal congratulated Ada _____ her success.",o:["for","on","at","with"],a:1,e:"The correct expression is congratulate someone on something."},
+
+{ s:"Physics",t:"Motion",q:"A car travels 120 m in 6 seconds. Find its speed.",o:["10 m/s","15 m/s","20 m/s","24 m/s"],a:2,e:"Speed = distance/time = 120/6 = 20 m/s."},
+
+{ s:"Physics",t:"Newton's laws",q:"A force of 12 N acts on a 3 kg body. Find acceleration.",o:["2 m/s²","4 m/s²","9 m/s²","36 m/s²"],a:1,e:"F=ma. Therefore a=12/3=4 m/s²."},
+
+{ s:"Physics",t:"Energy",q:"Calculate the potential energy of a 2 kg object at a height of 5 m. Take g=10 m/s².",o:["10 J","25 J","50 J","100 J"],a:3,e:"PE=mgh=2×10×5=100 J."},
+
+{ s:"Physics",t:"Electricity",q:"A 6 ohm resistor is connected to 12 V. Find the current.",o:["0.5 A","2 A","6 A","72 A"],a:1,e:"I=V/R=12/6=2 A."},
+
+{ s:"Physics",t:"Density",q:"A metal has mass 200 g and volume 50 cm³. Find density.",o:["2 g/cm³","4 g/cm³","5 g/cm³","10 g/cm³"],a:1,e:"Density=mass/volume=200/50=4 g/cm³."},
+
+{ s:"Chemistry",t:"Atomic structure",q:"An atom has 11 protons and 12 neutrons. Its mass number is:",o:["11","12","23","24"],a:2,e:"Mass number=protons+neutrons=23."},
+
+{ s:"Chemistry",t:"Periodic table",q:"Which is a noble gas?",o:["Sodium","Chlorine","Argon","Calcium"],a:2,e:"Argon belongs to Group 18."},
+
+{ s:"Chemistry",t:"Bonding",q:"A bond formed by transfer of electrons is:",o:["Covalent","Ionic","Metallic","Hydrogen"],a:1,e:"Ionic bonding involves electron transfer."},
+
+{ s:"Chemistry",t:"Acids and bases",q:"A solution with pH 2 is:",o:["Acidic","Neutral","Alkaline","Basic"],a:0,e:"A pH below 7 is acidic."},
+
+{ s:"Chemistry",t:"Mole concept",q:"How many moles are in 18 g of water? Molar mass=18 g/mol.",o:["0.5","1","2","18"],a:1,e:"Moles=mass/molar mass=18/18=1 mol."},
+
+{ s:"Biology",t:"Cell biology",q:"Which organelle releases energy during aerobic respiration?",o:["Ribosome","Mitochondrion","Vacuole","Chloroplast"],a:1,e:"Mitochondria are the main sites of aerobic respiration."},
+
+{ s:"Biology",t:"Photosynthesis",q:"Which gas is released during photosynthesis?",o:["Carbon dioxide","Nitrogen","Oxygen","Hydrogen"],a:2,e:"Oxygen is released when water is split during photosynthesis."},
+
+{ s:"Biology",t:"Genetics",q:"Which genotype is heterozygous?",o:["TT","tt","Tt","None"],a:2,e:"Heterozygous means two different alleles."},
+
+{ s:"Biology",t:"Ecology",q:"Green plants are producers because they:",o:["Eat animals","Make their own food","Decompose waste","Absorb ready-made food"],a:1,e:"Plants make organic food through photosynthesis."},
+
+{ s:"Biology",t:"Human physiology",q:"Which blood component transports oxygen?",o:["Platelets","Plasma","Red blood cells","White blood cells"],a:2,e:"Red blood cells contain haemoglobin."}
+
+];
+
+// STUDY NOTES
+
+const notes={
+English:[
+"Concord: The verb must agree with its subject.",
+"Vocabulary: Study synonyms, antonyms and idioms.",
+"Tenses: Understand present, past and future forms.",
+"Prepositions: Learn the correct use of words such as in, on, at and by.",
+"Comprehension: Read passages carefully and identify the main idea."
+],
+Physics:[
+"Motion: Speed = distance ÷ time.",
+"Force: Newton's second law is F = ma.",
+"Energy: Kinetic energy = ½mv²; potential energy = mgh.",
+"Electricity: Ohm's law is V = IR.",
+"Density: Density = mass ÷ volume."
+],
+Chemistry:[
+"Atomic structure: Atomic number = number of protons.",
+"Mass number = protons + neutrons.",
+"Bonding: Ionic bonding involves electron transfer.",
+"Mole: Moles = mass ÷ molar mass.",
+"Acids: A pH below 7 is acidic."
+],
+Biology:[
+"Cell: The cell is the basic unit of life.",
+"Photosynthesis: Plants use light to manufacture food.",
+"Genetics: Genes carry inherited information.",
+"Ecology: Ecology studies organisms and their environment.",
+"Respiration: Aerobic respiration releases energy using oxygen."
+]
+};
+
+// APPLICATION VARIABLES
+
+let subject="";
+let list=[];
+let index=0;
+let answers={};
+let seconds=0;
+let timer=null;
+let lastAmount="10";
+let lastTopic="all";
+
+function show(id){
+["home","study","quiz","result"].forEach(x=>{
+document.getElementById(x).classList.toggle("hidden",x!==id);
+});
+}
+
+function home(){
+clearInterval(timer);
+show("home");
+updateStats();
+}
+
+function choose(s){
+subject=s;
+document.getElementById("subjectTitle").textContent=s;
+document.getElementById("notes").innerHTML=
+notes[s].map(x=>`<div class="note">${x}</div>`).join("");
+
+let topics=[...new Set(
+questions.filter(q=>q.s===s).map(q=>q.t)
+)];
+
+document.getElementById("topic").innerHTML=
+'<option value="all">All topics</option>'+
+topics.map(t=>`<option value="${t}">${t}</option>`).join("");
+
+document.getElementById("available").textContent=
+questions.filter(q=>q.s===s).length+" questions currently available.";
+
+show("study");
+}
+
+// START CBT
+
+function startQuiz(){
+
+let selected=document.getElementById("topic").value;
+let amount=document.getElementById("amount").value;
+
+lastAmount=amount;
+lastTopic=selected;
+
+list=questions.filter(q=>
+q.s===subject &&
+(selected==="all"||q.t===selected)
+);
+
+if(document.getElementById("shuffle").checked){
+list.sort(()=>Math.random()-.5);
+}
+
+if(amount!=="all"){
+list=list.slice(0,Number(amount));
+}
+
+if(!list.length){
+alert("No questions available.");
+return;
+}
+
+index=0;
+answers={};
+seconds=0;
+
+clearInterval(timer);
+
+timer=setInterval(()=>{
+seconds++;
+document.getElementById("timer").textContent=
+"Time: "+Math.floor(seconds/60)+":"+
+String(seconds%60).padStart(2,"0");
+},1000);
+
+show("quiz");
+render();
+}
+
+// DISPLAY QUESTION
+
+function render(){
+
+let q=list[index];
+
+document.getElementById("progress").textContent=
+`Question ${index+1} of ${list.length}`;
+
+document.getElementById("topicName").textContent=q.t;
+
+document.getElementById("question").textContent=q.q;
+
+document.getElementById("feedback").classList.add("hidden");
+
+document.getElementById("options").innerHTML=
+q.o.map((x,i)=>
+`<button class="option ${answers[index]===i?"selected":""}"
+onclick="answer(${i})">
+${"ABCD"[i]}. ${x}
+</button>`
+).join("");
+}
+
+// ANSWER QUESTION
+
+function answer(i){
+
+answers[index]=i;
+render();
+
+let q=list[index];
+let box=document.getElementById("feedback");
+
+box.classList.remove("hidden");
+
+box.textContent=
+(i===q.a?"Correct! ":"Incorrect. Correct answer: "+
+"ABCD"[q.a]+". "+q.o[q.a]+". ")+q.e;
+}
+
+function next(){
+if(index<list.length-1){
+index++;
+render();
+}
+}
+
+function previous(){
+if(index>0){
+index--;
+render();
+}
+}
+
+// FINISH CBT
+
+function finish(){
+
+if(!confirm("Are you sure you want to submit your CBT?")){
+return;
+}
+
+clearInterval(timer);
+
+let score=list.reduce((sum,q,i)=>
+sum+(answers[i]===q.a?1:0),0);
+
+document.getElementById("score").textContent=
+score+" / "+list.length;
+
+document.getElementById("summary").textContent=
+"You scored "+Math.round(score/list.length*100)+
+"%. Time: "+Math.floor(seconds/60)+" minutes.";
+
+document.getElementById("review").innerHTML=
+list.map((q,i)=>`
+<div class="note">
+<strong>${i+1}. ${q.q}</strong><br>
+Your answer: ${
+answers[i]===undefined?
+"Not answered":
+"ABCD"[answers[i]]+". "+q.o[answers[i]]
+}<br>
+Correct answer: ${"ABCD"[q.a]}. ${q.o[q.a]}<br>
+Explanation: ${q.e}
+</div>
+`).join("");
+
+let data=JSON.parse(
+localStorage.getItem("jambStats")||
+'{"score":0,"total":0,"attempts":0}'
+);
+
+data.score+=score;
+data.total+=list.length;
+data.attempts++;
+
+localStorage.setItem("jambStats",JSON.stringify(data));
+
+show("result");
+updateStats();
+}
+
+// RETRY
+
+function retry(){
+show("study");
+document.getElementById("topic").value=lastTopic;
+document.getElementById("amount").value=lastAmount;
+}
+
+// PERFORMANCE
+
+function updateStats(){
+
+let d=JSON.parse(
+localStorage.getItem("jambStats")||
+'{"score":0,"total":0,"attempts":0}'
+);
+
+document.getElementById("stats").textContent=
+d.attempts?
+`${d.attempts} attempts. Overall: ${d.score}/${d.total}
+(${Math.round(d.score/d.total*100)}%).`
+:"No practice yet.";
+}
+
+updateStats();
+
+</script>
+</body>
+                                     </html>
+                                     
