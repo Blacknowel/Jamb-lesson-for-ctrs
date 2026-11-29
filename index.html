@@ -1,0 +1,355 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JAMB MASTER</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #ffffff;
+    color: #17251f;
+}
+
+header {
+    background: #087b50;
+    color: white;
+    padding: 22px 15px;
+    text-align: center;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 27px;
+}
+
+header p {
+    margin-bottom: 0;
+}
+
+.container {
+    max-width: 900px;
+    margin: auto;
+    padding: 15px;
+}
+
+.card {
+    background: white;
+    border: 1px solid #dce8e1;
+    border-radius: 12px;
+    padding: 17px;
+    margin-bottom: 15px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.05);
+}
+
+h2 {
+    color: #087b50;
+}
+
+select, button {
+    width: 100%;
+    padding: 13px;
+    margin: 7px 0;
+    border-radius: 8px;
+    border: 1px solid #cbd8d0;
+    font-size: 16px;
+}
+
+button {
+    background: #087b50;
+    color: white;
+    border: none;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:disabled {
+    background: #9ba9a1;
+}
+
+.secondary {
+    background: #e7f4ed;
+    color: #087b50;
+}
+
+.option {
+    display: block;
+    padding: 13px;
+    margin: 9px 0;
+    border: 1px solid #cbd8d0;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.option input {
+    margin-right: 9px;
+}
+
+.correct {
+    background: #d8f5e2;
+    border-color: #159447;
+}
+
+.wrong {
+    background: #ffe1e1;
+    border-color: #d33;
+}
+
+.small {
+    color: #637269;
+    font-size: 13px;
+}
+
+#quizArea, #resultArea, #studyArea {
+    display: none;
+}
+
+#timer {
+    color: #d35400;
+    font-weight: bold;
+    font-size: 20px;
+}
+
+.progress {
+    height: 9px;
+    background: #e5eee8;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+#progressBar {
+    height: 100%;
+    background: #087b50;
+    width: 0%;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #68766e;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>JAMB MASTER</h1>
+    <p>Your personal UTME learning and CBT practice platform</p>
+</header>
+
+<div class="container">
+
+    <div class="card">
+        <h2>Welcome to JAMB MASTER</h2>
+        <p>Study your subjects, practise questions and test your knowledge.</p>
+
+        <label>Select Subject</label>
+        <select id="subject">
+            <option value="English">Use of English</option>
+            <option value="Physics">Physics</option>
+            <option value="Chemistry">Chemistry</option>
+            <option value="Biology">Biology</option>
+        </select>
+
+        <button onclick="showNotes()">Study Notes</button>
+        <button onclick="startQuiz()">Start CBT Practice</button>
+    </div>
+
+    <div class="card" id="studyArea">
+        <h2 id="notesTitle">Study Notes</h2>
+        <div id="notesContent"></div>
+        <button class="secondary" onclick="hideNotes()">Close Notes</button>
+    </div>
+
+    <div class="card" id="quizArea">
+        <div style="display:flex;justify-content:space-between;gap:10px">
+            <strong id="quizSubject"></strong>
+            <span id="timer">20:00</span>
+        </div>
+
+        <p id="questionNumber"></p>
+
+        <div class="progress">
+            <div id="progressBar"></div>
+        </div>
+
+        <h3 id="questionText"></h3>
+
+        <div id="options"></div>
+
+        <p id="feedback"></p>
+
+        <button onclick="previousQuestion()" class="secondary">Previous</button>
+        <button onclick="nextQuestion()">Next</button>
+        <button onclick="submitQuiz()" style="background:#c0392b">Submit Test</button>
+    </div>
+
+    <div class="card" id="resultArea">
+        <h2>Test Result</h2>
+        <h1 id="score"></h1>
+        <p id="percentage"></p>
+        <div id="review"></div>
+        <button onclick="restart()">Practise Again</button>
+    </div>
+
+    <div class="card">
+        <h2>Your Performance</h2>
+        <p>Tests completed: <strong id="testsDone">0</strong></p>
+        <p>Best score: <strong id="bestScore">0</strong></p>
+    </div>
+
+</div>
+
+<footer>
+    JAMB MASTER | Learn. Practise. Improve.
+</footer>
+
+<script>
+const questionBank = {
+English: [
+{q:"Choose the word nearest in meaning to ABUNDANT.",o:["Scarce","Plentiful","Little","Empty"],a:1,e:"Abundant means plentiful or available in large quantities."},
+{q:"Choose the opposite of ANCIENT.",o:["Old","Historic","Modern","Past"],a:2,e:"Modern is the opposite of ancient."},
+{q:"Choose the correct sentence.",o:["She go to school.","She goes to school.","She going school.","She gone school."],a:1,e:"A singular subject takes goes in the simple present tense."},
+{q:"Identify the noun in this sentence: The boy kicked the ball.",o:["Kicked","The","Boy","Quickly"],a:2,e:"Boy is a noun because it names a person."},
+{q:"Choose the correct spelling.",o:["Accomodation","Accommodation","Acommodation","Acomodation"],a:1,e:"The correct spelling is accommodation."},
+{q:"The plural of phenomenon is ____.",o:["Phenomenons","Phenomena","Phenomenas","Phenomenon"],a:1,e:"Phenomena is the plural form of phenomenon."},
+{q:"Choose the correct preposition: She is good ____ Mathematics.",o:["in","on","at","with"],a:2,e:"The correct expression is good at."},
+{q:"A person who writes poems is called a ____.",o:["Novelist","Poet","Dramatist","Journalist"],a:1,e:"A poet writes poems."},
+{q:"Choose the word nearest in meaning to BRIEF.",o:["Short","Long","Wide","Difficult"],a:0,e:"Brief means short."},
+{q:"Choose the opposite of GENEROUS.",o:["Kind","Selfish","Helpful","Friendly"],a:1,e:"Selfish is the opposite of generous."},
+{q:"Which is a conjunction?",o:["Beautiful","Because","Quickly","House"],a:1,e:"Because joins clauses and is a conjunction."},
+{q:"Choose the correct sentence.",o:["They has arrived.","They have arrived.","They is arrived.","They was arrived."],a:1,e:"They takes have."},
+{q:"The past tense of teach is ____.",o:["Teached","Taught","Teaching","Teaches"],a:1,e:"The past tense of teach is taught."},
+{q:"Choose the word nearest in meaning to COURAGEOUS.",o:["Cowardly","Brave","Weak","Afraid"],a:1,e:"Courageous means brave."},
+{q:"A group of sheep is called a ____.",o:["Herd","Flock","Pack","Swarm"],a:1,e:"A group of sheep is called a flock."},
+{q:"Identify the adjective: The beautiful girl sang.",o:["Girl","Sang","Beautiful","The"],a:2,e:"Beautiful describes the noun girl."},
+{q:"Choose the correct question tag: You are coming, ____?",o:["Are you","Isn't it","Aren't you","Don't you"],a:2,e:"You are coming, aren't you?"}, 
+{q:"The opposite of EXPAND is ____.",o:["Increase","Contract","Enlarge","Extend"],a:1,e:"Contract means become smaller."},
+{q:"Which word is an adverb?",o:["Slowly","Slow","Slowness","Slower"],a:0,e:"Slowly describes how an action is performed."},
+{q:"Choose the correct expression.",o:["Between you and I","Between you and me","Between I and you","Between me and he"],a:1,e:"The object pronoun me is correct after the preposition between."},
+{q:"A sentence that asks a question is ____.",o:["Declarative","Imperative","Interrogative","Exclamatory"],a:2,e:"An interrogative sentence asks a question."},
+{q:"Choose the synonym of RELUCTANT.",o:["Willing","Unwilling","Eager","Ready"],a:1,e:"Reluctant means unwilling or hesitant."},
+{q:"The feminine form of emperor is ____.",o:["Queen","Empress","Princess","Duchess"],a:1,e:"The feminine form is empress."},
+{q:"Choose the correct word: Neither John nor Peter ____ present.",o:["Are","Were","Is","Have"],a:2,e:"With neither...nor, the verb agrees with the nearer subject. Peter is singular."},
+{q:"A word that has the same meaning as another word is a ____.",o:["Antonym","Synonym","Homonym","Pronoun"],a:1,e:"A synonym has a similar meaning."}
+],
+
+Physics: [
+{q:"What is the SI unit of force?",o:["Joule","Newton","Watt","Pascal"],a:1,e:"Force is measured in newtons (N)."},
+{q:"Which instrument measures electric current?",o:["Voltmeter","Ammeter","Barometer","Thermometer"],a:1,e:"An ammeter measures electric current."},
+{q:"The SI unit of power is ____.",o:["Joule","Newton","Watt","Ohm"],a:2,e:"Power is measured in watts."},
+{q:"What is the approximate acceleration due to gravity on Earth?",o:["5.8 m/s²","9.8 m/s²","15 m/s²","20 m/s²"],a:1,e:"The approximate value is 9.8 m/s²."},
+{q:"Which of these is a vector quantity?",o:["Mass","Time","Velocity","Temperature"],a:2,e:"Velocity has magnitude and direction."},
+{q:"The unit of electrical resistance is ____.",o:["Ampere","Volt","Ohm","Watt"],a:2,e:"Resistance is measured in ohms."},
+{q:"Which type of lens is used to correct short-sightedness?",o:["Convex","Concave","Plane","Cylindrical"],a:1,e:"A concave lens corrects short-sightedness."},
+{q:"The energy possessed by a moving body is ____.",o:["Potential","Kinetic","Chemical","Nuclear"],a:1,e:"Moving bodies possess kinetic energy."},
+{q:"Which instrument measures atmospheric pressure?",o:["Ammeter","Barometer","Voltmeter","Hydrometer"],a:1,e:"A barometer measures atmospheric pressure."},
+{q:"The SI unit of frequency is ____.",o:["Hertz","Newton","Joule","Metre"],a:0,e:"Frequency is measured in hertz (Hz)."},
+{q:"A body remains at rest unless acted upon by an external force. This is ____.",o:["Newton's first law","Newton's second law","Newton's third law","Hooke's law"],a:0,e:"This is Newton's first law of motion."},
+{q:"The speed of light in a vacuum is approximately ____.",o:["3 × 10⁶ m/s","3 × 10⁸ m/s","3 × 10⁵ m/s","3 × 10⁴ m/s"],a:1,e:"Light travels at approximately 3 × 10⁸ m/s."},
+{q:"Which of these is a scalar quantity?",o:["Force","Displacement","Speed","Acceleration"],a:2,e:"Speed has magnitude only."},
+{q:"The formula for density is ____.",o:["Mass × volume","Mass / volume","Volume / mass","Weight / volume"],a:1,e:"Density equals mass divided by volume."},
+{q:"What is the SI unit of work?",o:["Watt","Joule","Newton","Pascal"],a:1,e:"Work is measured in joules."},
+{q:"Which material is a good conductor of electricity?",o:["Rubber","Plastic","Copper","Wood"],a:2,e:"Copper is a good electrical conductor."},
+{q:"A device that converts electrical energy to mechanical energy is a ____.",o:["Generator","Motor","Transformer","Cell"],a:1,e:"An electric motor converts electrical energy into mechanical energy."},
+{q:"The image formed by a plane mirror is ____.",o:["Real and inverted","Virtual and upright","Real and upright","Virtual and inverted"],a:1,e:"A plane mirror forms a virtual, upright image."},
+{q:"What is the unit of pressure?",o:["Pascal","Joule","Watt","Ampere"],a:0,e:"Pressure is measured in pascals."},
+{q:"Which process transfers heat through electromagnetic waves?",o:["Conduction","Convection","Radiation","Diffusion"],a:2,e:"Radiation transfers heat without requiring a medium."},
+{q:"What is the formula for average speed?",o:["Distance × time","Distance / time","Time / distance","Mass / volume"],a:1,e:"Average speed equals total distance divided by total time."},
+{q:"A transformer works with ____ current.",o:["Direct","Alternating","Static","None"],a:1,e:"Transformers operate using alternating current."},
+{q:"Which colour has the longest wavelength in visible light?",o:["Violet","Blue","Green","Red"],a:3,e:"Red has the longest visible wavelength."},
+{q:"The turning effect of a force is called ____.",o:["Momentum","Moment","Impulse","Pressure"],a:1,e:"The turning effect of a force is its moment."},
+{q:"What is the SI unit of momentum?",o:["kg m/s","kg/m³","N/m","J/s"],a:0,e:"Momentum is measured in kg m/s."}
+],
+
+Chemistry: [
+{q:"What is the chemical symbol for sodium?",o:["S","Na","So","N"],a:1,e:"Sodium has the symbol Na."},
+{q:"The atomic number of carbon is ____.",o:["4","6","8","12"],a:1,e:"Carbon has atomic number 6."},
+{q:"Which gas supports combustion?",o:["Nitrogen","Carbon dioxide","Oxygen","Hydrogen"],a:2,e:"Oxygen supports combustion."},
+{q:"What is the pH of a neutral solution at 25°C?",o:["1","5","7","14"],a:2,e:"A neutral solution has pH 7 at 25°C."},
+{q:"The smallest particle of an element that retains its properties is an ____.",o:["Atom","Cell","Compound","Mixture"],a:0,e:"An atom is the smallest unit of an element."},
+{q:"Which of these is a noble gas?",o:["Oxygen","Chlorine","Argon","Hydrogen"],a:2,e:"Argon belongs to Group 18."},
+{q:"The chemical formula for water is ____.",o:["CO₂","H₂O","NaCl","O₂"],a:1,e:"Water consists of two hydrogen atoms and one oxygen atom."},
+{q:"Which method is used to separate insoluble solids from liquids?",o:["Distillation","Filtration","Sublimation","Crystallisation"],a:1,e:"Filtration separates insoluble solids from liquids."},
+{q:"What is the valency of oxygen?",o:["1","2","3","4"],a:1,e:"Oxygen usually has a valency of 2."},
+{q:"Which particle has a negative charge?",o:["Proton","Neutron","Electron","Nucleus"],a:2,e:"Electrons carry negative charges."},
+{q:"A substance that speeds up a chemical reaction without being used up is a ____.",o:["Solvent","Catalyst","Reactant","Product"],a:1,e:"A catalyst increases reaction rate without being consumed."},
+{q:"Which of these is an acid?",o:["NaOH","HCl","NaCl","CaO"],a:1,e:"Hydrochloric acid is HCl."},
+{q:"The process of changing a liquid into gas is ____.",o:["Freezing","Condensation","Vaporisation","Melting"],a:2,e:"Vaporisation changes a liquid into a gas."},
+{q:"What is the chemical symbol for iron?",o:["Ir","Fe","I","In"],a:1,e:"Iron has the symbol Fe."},
+{q:"Which gas is released when an acid reacts with a carbonate?",o:["Oxygen","Hydrogen","Carbon dioxide","Nitrogen"],a:2,e:"Acid-carbonate reactions release carbon dioxide."},
+{q:"The number of protons in an atom is its ____.",o:["Mass number","Atomic number","Neutron number","Valency"],a:1,e:"Atomic number equals the number of protons."},
+{q:"Which bond involves sharing of electrons?",o:["Ionic","Covalent","Metallic","Hydrogen"],a:1,e:"Covalent bonding involves shared electron pairs."},
+{q:"What is the formula of common salt?",o:["KCl","NaCl","CaCl₂","NaOH"],a:1,e:"Common salt is sodium chloride."},
+{q:"Which of these is a mixture?",o:["Pure water","Oxygen","Air","Gold"],a:2,e:"Air is a mixture of gases."},
+{q:"The process of rusting requires ____.",o:["Oxygen and water","Nitrogen only","Carbon dioxide only","Hydrogen only"],a:0,e:"Rusting requires oxygen and moisture."},
+{q:"What is the mass number of an atom?",o:["Protons only","Neutrons only","Protons + neutrons","Electrons + protons"],a:2,e:"Mass number is the total number of protons and neutrons."},
+{q:"Which of these is an alkali?",o:["HCl","H₂SO₄","NaOH","CO₂"],a:2,e:"Sodium hydroxide is an alkali."},
+{q:"The gas used in photosynthesis is ____.",o:["Oxygen","Carbon dioxide","Nitrogen","Hydrogen"],a:1,e:"Plants use carbon dioxide in photosynthesis."},
+{q:"Which separation technique is used to obtain pure water from salt solution?",o:["Filtration","Simple distillation","Magnetism","Sieving"],a:1,e:"Distillation separates water from dissolved salt."},
+{q:"The electronic configuration of sodium (atomic number 11) is ____.",o:["2,8,1","2,7,2","2,6,3","2,8,2"],a:0,e:"Sodium has 11 electrons arranged 2,8,1."}
+],
+
+Biology: [
+{q:"The basic unit of life is the ____.",o:["Tissue","Organ","Cell","System"],a:2,e:"The cell is the basic unit of life."},
+{q:"Which organelle is responsible for photosynthesis?",o:["Mitochondrion","Chloroplast","Nucleus","Ribosome"],a:1,e:"Chloroplasts contain chlorophyll for photosynthesis."},
+{q:"The green pigment in plants is ____.",o:["Haemoglobin","Melanin","Chlorophyll","Keratin"],a:2,e:"Chlorophyll absorbs light energy."},
+{q:"Which organ pumps blood around the human body?",o:["Liver","Kidney","Heart","Lung"],a:2,e:"The heart pumps blood around the body."},
+{q:"The functional unit of the kidney is the ____.",o:["Neuron","Nephron","Alveolus","Villus"],a:1,e:"The nephron filters blood and forms urine."},
+{q:"Which blood cells help fight infections?",o:["Red blood cells","White blood cells","Platelets","Plasma"],a:1,e:"White blood cells defend the body against infections."},
+{q:"The process by which green plants make food is ____.",o:["Respiration","Transpiration","Photosynthesis","Excretion"],a:2,e:"Photosynthesis uses light energy to make food."},
+{q:"Which part of a plant absorbs water from the soil?",o:["Leaf","Flower","Root hair","Stem"],a:2,e:"Root hairs absorb water and mineral salts."},
+{q:"The male reproductive cell is called ____.",o:["Ovum","Sperm","Zygote","Embryo"],a:1,e:"The sperm is the male reproductive cell."},
+{q:"Which organ is mainly responsible for gaseous exchange in humans?",o:["Stomach","Lungs","Liver","Kidney"],a:1,e:"Gas exchange occurs in the alveoli of the lungs."},
+{q:"The largest organ in the human body is the ____.",o:["Heart","Liver","Skin","Brain"],a:2,e:"The skin is the largest organ."},
+{q:"Which vitamin is produced in the skin with sunlight exposure?",o:["Vitamin A","Vitamin B","Vitamin C","Vitamin D"],a:3,e:"Sunlight helps the skin produce vitamin D."},
+{q:"The green plants in an ecosystem are called ____.",o:["Consumers","Producers","Decomposers","Parasites"],a:1,e:"Plants produce their own food."},
+{q:"Which part of the cell controls its activities?",o:["Cell wall","Nucleus","Vacuole","Cytoplasm"],a:1,e:"The nucleus controls cell activities."},
+{q:"The movement of water through a selectively permeable membrane is ____.",o:["Diffusion","Osmosis","Active transport","Transpiration"],a:1,e:"Osmosis is the movement of water across a selectively permeable membrane."},
+{q:"Which organism causes malaria?",o:["Bacteria","Plasmodium","Virus","Fungus"],a:1,e:"Malaria is caused by Plasmodium parasites."},
+{q:"The study of heredity is called ____.",o:["Ecology","Genetics","Anatomy","Physiology"],a:1,e:"Genetics studies heredity and variation."},
+{q:"Which gas is released during photosynthesis?",o:["Carbon dioxide","Nitrogen","Oxygen","Hydrogen"],a:2,e:"Oxygen is released during photosynthesis."},
+{q:"The process of removing metabolic waste is ____.",o:["Nutrition","Excretion","Digestion","Reproduction"],a:1,e:"Excretion removes metabolic waste."},
+{q:"Which structure connects muscles to bones?",o:["Ligament","Tendon","Cartilage","Joint"],a:1,e:"Tendons attach muscles to bones."},
+{q:"The food-making process in plants requires ____.",o:["Sunlight","Plastic","Darkness only","Sound"],a:0,e:"Sunlight provides energy for photosynthesis."},
+{q:"Which of these is a mammal?",o:["Lizard","Frog","Whale","Crocodile"],a:2,e:"Whales are mammals because they breathe air and feed their young with milk."},
+{q:"The main function of red blood cells is to ____.",o:["Fight infection","Carry oxygen","Clot blood","Digest food"],a:1,e:"Red blood cells transport oxygen using haemoglobin."},
+{q:"Which part of the digestive system absorbs most digested nutrients?",o:["Stomach","Large intestine","Small intestine","Oesophagus"],a:2,e:"Most nutrient absorption occurs in the small intestine."},
+{q:"The loss of water vapour from plant leaves is called ____.",o:["Respiration","Transpiration","Photosynthesis","Germination"],a:1,e:"Transpiration is the loss of water vapour from plants."}
+]
+};
+
+const notes = {
+English: `
+<h3>Parts of Speech</h3>
+<ul>
+<li><b>Noun:</b> Names a person, place, animal or thing.</li>
+<li><b>Pronoun:</b> Replaces a noun.</li>
+<li><b>Verb:</b> Shows an action or state.</li>
+<li><b>Adjective:</b> Describes a noun.</li>
+<li><b>Adverb:</b> Modifies a verb, adjective or another adverb.</li>
+<li><b>Preposition:</b> Shows relationships between words.</li>
+<li><b>Conjunction:</b> Joins words or sentences.</li>
+</ul>
+<h3>Grammar</h3>
+<p>Study subject-verb agreement, tenses, concord, question tags and correct sentence construction.</p>
+<h3>Vocabulary</h3>
+<p>Learn synonyms, antonyms, idioms, figures of speech and word meanings.</p>
+`,
+Physics: `
+<h3>Motion</h3>
+<p>Speed = Distance ÷ Time</p>
+<p>Velocity = Displacement ÷ Time</p>
+<p>Acceleration = Change in velocity ÷ Time</p>
+<h3>Newton's Laws</h3>
+<p>First law: A body remains at rest or in uniform motion unless acted upon by an external resultant force.</p>
+<p>Second law: Force = Mass × Acceleration (F = ma).</p>
+<p>Third law: Every action has an equal a
